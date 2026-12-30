@@ -25,7 +25,7 @@ final class JourneyTests: XCTestCase {
 
         layer("Ochre").tap()
         let clear = app.buttons["Clear all the rock"]
-        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        XCTAssertTrue(clear.waitForExistence(timeout: 20))
         capture("05 Covered in rock")
 
         for y in [0.42, 0.48] {
@@ -36,12 +36,12 @@ final class JourneyTests: XCTestCase {
 
         clear.tap()
         let restore = app.buttons["Restore from memory"]
-        XCTAssertTrue(restore.waitForExistence(timeout: 5))
+        XCTAssertTrue(restore.waitForExistence(timeout: 20))
         settle()
         capture("07 Uncovered")
 
         restore.tap()
-        XCTAssertTrue(app.buttons["Set in plaster"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Set in plaster"].waitForExistence(timeout: 20))
         type("The kitchen smelled like oranges all morning")
         capture("08 Restoring")
 
@@ -51,7 +51,7 @@ final class JourneyTests: XCTestCase {
         capture("09 Restored")
 
         app.buttons["Done"].tap()
-        XCTAssertTrue(layer("Ochre").waitForExistence(timeout: 5))
+        XCTAssertTrue(layer("Ochre").waitForExistence(timeout: 20))
     }
 
     func testRemovingALayer() {
@@ -84,7 +84,7 @@ final class JourneyTests: XCTestCase {
         settle()
         capture("12 Largest text, layer")
         layer("Quartz").tap()
-        XCTAssertTrue(app.buttons["Clear all the rock"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Clear all the rock"].waitForExistence(timeout: 20))
         capture("13 Largest text, rock")
         app.buttons["Clear all the rock"].tap()
         settle()
@@ -99,7 +99,7 @@ final class JourneyTests: XCTestCase {
 
     private func bury(_ text: String, as mineral: String, capturing name: String? = nil) {
         app.buttons["Bury a memory"].tap()
-        XCTAssertTrue(app.buttons["Bury"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Bury"].waitForExistence(timeout: 20))
         type(text)
         if let name { capture(name) }
 
@@ -110,7 +110,7 @@ final class JourneyTests: XCTestCase {
         if let name { capture("\(name), choosing") }
 
         app.buttons["Bury"].tap()
-        XCTAssertTrue(layer(mineral).waitForExistence(timeout: 5))
+        XCTAssertTrue(layer(mineral).waitForExistence(timeout: 20))
         settle()
     }
 

@@ -48,15 +48,27 @@ jobs:
             | (map(.version) | max) as $newest
             | map(select(.version == $newest))[0]
             | "SIMULATOR=\(.udid)"' | tee -a "$GITHUB_ENV"
-      - name: Build and run the UI tests
+      - name: Start the simulator
+        run: xcrun simctl boot "$SIMULATOR"
+      - name: Build
         run: >
-          xcodebuild test
+          xcodebuild build-for-testing
+          -project Sediment.xcodeproj
+          -scheme Sediment
+          -destination "id=$SIMULATOR"
+          -derivedDataPath "$RUNNER_TEMP/DerivedData"
+          CODE_SIGNING_ALLOWED=NO
+      - name: Wait for the simulator to finish starting
+        # Taps sent while it is still starting can take longer to answer than the tests allow.
+        run: xcrun simctl bootstatus "$SIMULATOR"
+      - name: Run the UI tests
+        run: >
+          xcodebuild test-without-building
           -project Sediment.xcodeproj
           -scheme Sediment
           -destination "id=$SIMULATOR"
           -derivedDataPath "$RUNNER_TEMP/DerivedData"
           -resultBundlePath "$RUNNER_TEMP/Results.xcresult"
-          CODE_SIGNING_ALLOWED=NO
       - name: Collect screenshots
         if: always()
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Results.xcresult" --output-path screenshots
