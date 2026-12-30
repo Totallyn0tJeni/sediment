@@ -116,11 +116,16 @@ final class JourneyTests: XCTestCase {
 
     /// The field takes focus by itself, so this also checks that you can start writing straight away.
     private func type(_ text: String) {
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
         settle()
-        // A fresh simulator introduces its keyboard the first time it appears.
+        app.typeText(text)
+        // Typing returns before the app has caught up, and buttons stay disabled until it has.
+        let filled = app.descendants(matching: .any).matching(NSPredicate(format: "value == %@", text)).firstMatch
+        XCTAssertTrue(filled.waitForExistence(timeout: 20))
+        // A fresh simulator introduces its keyboard at the first key press.
         let keyboardTip = app.buttons["Continue"]
         if keyboardTip.exists { keyboardTip.tap() }
-        app.typeText(text)
+        settle()
     }
 
     /// Lets animations finish.

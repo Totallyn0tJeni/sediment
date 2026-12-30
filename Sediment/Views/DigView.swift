@@ -33,18 +33,18 @@ struct DigView: View {
                 }
                 ToolbarItem(placement: .destructiveAction) {
                     Button("Remove layer", systemImage: "trash") { isConfirmingRemoval = true }
+                    .confirmationDialog(
+                        "Remove this layer?",
+                        isPresented: $isConfirmingRemoval,
+                        titleVisibility: .visible
+                    ) {
+                        Button("Remove layer", role: .destructive) {
+                            if store.remove(id) { dismiss() }
+                        }
+                    } message: {
+                        Text("It can’t be brought back, and the layers below lose its shelter.")
+                    }
                 }
-            }
-            .confirmationDialog(
-                "Remove this layer?",
-                isPresented: $isConfirmingRemoval,
-                titleVisibility: .visible
-            ) {
-                Button("Remove layer", role: .destructive) {
-                    if store.remove(id) { dismiss() }
-                }
-            } message: {
-                Text("It can’t be brought back, and the layers below lose its shelter.")
             }
         }
         .sheet(isPresented: $isRestoring) {

@@ -49,6 +49,7 @@ struct GroundView: View {
                         RockFace(color: Palette.bedrock, seed: 4_540)
                             .overlay {
                                 LinearGradient(colors: [.clear, Palette.bedrock], startPoint: .center, endPoint: .bottom)
+                                    .padding(.bottom, -RockFace.relief)
                             }
                     }
                     .zIndex(Double(layers.count + 1))
