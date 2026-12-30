@@ -1,0 +1,80 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    name: Test the rules and build with Xcode 16
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - run: >
+          xcodebuild build
+          -project Sediment.xcodeproj
+          -scheme Sediment
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO
+
+  app:
+    name: Use the app (${{ matrix.device }})
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone, iPad]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Choose a simulator
+        # Installed devices change with the runner image, so take the first one on the newest iOS.
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available
+          xcrun simctl list devices available --json | jq -r --arg kind "${{ matrix.device }}" '
+            [.devices | to_entries[] | select(.key | contains("iOS"))
+              | (.key | capture("iOS-(?<v>[0-9-]+)$").v | split("-") | map(tonumber)) as $version
+              | .value[] | select(.name | startswith($kind)) | {version: $version, udid, name}]
+            | (map(.version) | max) as $newest
+            | map(select(.version == $newest))[0]
+            | "SIMULATOR=\(.udid)"' | tee -a "$GITHUB_ENV"
+      - name: Start the simulator
+        run: xcrun simctl boot "$SIMULATOR"
+      - name: Build
+        run: >
+          xcodebuild build-for-testing
+          -project Sediment.xcodeproj
+          -scheme Sediment
+          -destination "id=$SIMULATOR"
+          -derivedDataPath "$RUNNER_TEMP/DerivedData"
+          CODE_SIGNING_ALLOWED=NO
+      - name: Wait for the simulator to finish starting
+        # Taps sent while it is still starting can take longer to answer than the tests allow.
+        run: xcrun simctl bootstatus "$SIMULATOR"
+      - name: Run the UI tests
+        run: >
+          xcodebuild test-without-building
+          -project Sediment.xcodeproj
+          -scheme Sediment
+          -destination "id=$SIMULATOR"
+          -derivedDataPath "$RUNNER_TEMP/DerivedData"
+          -resultBundlePath "$RUNNER_TEMP/Results.xcresult"
+      - name: Collect screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Results.xcresult" --output-path screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Screenshots, ${{ matrix.device }}
+          path: screenshots
+          retention-days: 14

@@ -208,6 +208,19 @@ final class SedimentCoreTests: XCTestCase {
         }
     }
 
+    func testQuickSwipesLeaveNoHoles() {
+        let end = CGPoint(x: 30, y: 40)
+        let path = BrushField.path(from: .zero, to: end, spacing: 8)
+        XCTAssertEqual(path.count, 7)
+        XCTAssertEqual(path.last, end)
+        var last = CGPoint.zero
+        for point in path {
+            XCTAssertLessThanOrEqual(hypot(point.x - last.x, point.y - last.y), 8.0001)
+            last = point
+        }
+        XCTAssertEqual(BrushField.path(from: end, to: end, spacing: 8), [end])
+    }
+
     func testBrushing() {
         var field = BrushField(columns: 10, rows: 10)
         XCTAssertTrue(field.brush(x: 0.5, y: 0.5, radiusX: 0.2, radiusY: 0.2))

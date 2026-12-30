@@ -23,7 +23,7 @@ struct RestoreView: View {
                 Section("As you remember it") {
                     TextField("It went like this…", text: $text, axis: .vertical)
                         .font(.system(.title3, design: .serif))
-                        .lineLimit(3...8)
+                        .lineLimit(1...8)
                         .focused($isWriting)
                         .onChange(of: text) { _, new in
                             if new.count > Stratum.characterLimit {
@@ -43,6 +43,7 @@ struct RestoreView: View {
                     }
                 }
             }
+            .listSectionSpacing(.compact)
             .navigationTitle("Restore")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

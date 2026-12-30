@@ -30,3 +30,7 @@ Debug builds have a "Let 30 days pass" button, so you can watch things decay wit
 - `Sediment/Core`: the rules, with no user interface. Tested with `swift test` on macOS or Linux.
 - `Sediment/Views`: the SwiftUI screens.
 - `Sediment/GroundStore.swift`: connects the two and saves changes.
+- `SedimentUITests`: uses the app in a simulator, from burying a memory to restoring it.
+
+Every push runs all the tests on an iPhone and an iPad simulator. Screenshots of each step are attached to the
+run under the repository's Actions tab.

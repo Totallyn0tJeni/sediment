@@ -1,3 +1,5 @@
+import Foundation
+
 /// Tracks how much rock has been brushed away, on a coarse grid. Positions run from 0 to 1.
 struct BrushField {
     let columns: Int
@@ -24,6 +26,17 @@ struct BrushField {
             }
         }
         return cleared.count > before
+    }
+
+    /// Points along the way from `start` to `end`, not counting `start`, at most `spacing` apart.
+    /// A quick swipe only reports a few positions, and the brush should clear everything between them.
+    static func path(from start: CGPoint, to end: CGPoint, spacing: CGFloat) -> [CGPoint] {
+        let distance = hypot(end.x - start.x, end.y - start.y)
+        let count = max(1, Int((distance / spacing).rounded(.up)))
+        return (1...count).map { step in
+            let t = CGFloat(step) / CGFloat(count)
+            return CGPoint(x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t)
+        }
     }
 
     mutating func clearAll() { cleared = Set(0..<(columns * rows)) }
