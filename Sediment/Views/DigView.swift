@@ -66,11 +66,18 @@ struct DigView: View {
     private func dig(_ stratum: Stratum) -> some View {
         VStack(spacing: 20) {
             slab(stratum)
-            caption(stratum)
-            actions
+            // Capped so the memory itself keeps most of the screen.
+            Group {
+                caption(stratum)
+                actions
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
+        // Keeps the slab close to the size of the words on an iPad.
+        .frame(maxWidth: 640, maxHeight: 820)
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .navigationTitle(stratum.wasFound ? "Already here" : stratum.buriedAt.formatted(date: .abbreviated, time: .omitted))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -183,6 +190,7 @@ struct DigView: View {
         }
         .font(.subheadline)
         .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

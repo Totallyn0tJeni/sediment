@@ -54,6 +54,20 @@ final class JourneyTests: XCTestCase {
         XCTAssertTrue(layer("Ochre").waitForExistence(timeout: 5))
     }
 
+    func testRemovingALayer() {
+        app.launch()
+        XCTAssertTrue(layer("Quartz").waitForExistence(timeout: 20))
+        layer("Quartz").tap()
+        app.buttons["Remove layer"].firstMatch.tap()
+        settle()
+        capture("15 Removing")
+        app.buttons.matching(identifier: "Remove layer").allElementsBoundByIndex.last?.tap()
+        settle()
+        XCTAssertFalse(layer("Quartz").exists)
+        XCTAssertTrue(app.buttons["Bury a memory"].isHittable)
+        capture("16 Bare ground")
+    }
+
     func testLargestText() {
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()

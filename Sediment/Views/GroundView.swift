@@ -45,13 +45,22 @@ struct GroundView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 160)
-                    .background { RockFace(color: Palette.bedrock, seed: 4_540) }
+                    .background {
+                        RockFace(color: Palette.bedrock, seed: 4_540)
+                            .overlay {
+                                LinearGradient(colors: [.clear, Palette.bedrock], startPoint: .center, endPoint: .bottom)
+                            }
+                    }
                     .zIndex(Double(layers.count + 1))
             }
             .animation(.spring(duration: 0.7), value: ground.strata.map(\.id))
         }
         .background(alignment: .top) {
             Palette.skyTop.frame(height: 400).ignoresSafeArea()
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            // Keeps scrolled text from running into the clock. Matches the sky, so it can't be seen at rest.
+            Color.clear.frame(height: 0).background(Palette.skyTop.opacity(0.9))
         }
         .safeAreaInset(edge: .bottom) {
             Button { isBurying = true } label: {
@@ -61,8 +70,10 @@ struct GroundView: View {
                     .frame(maxWidth: .infinity, minHeight: 36)
             }
             .buttonStyle(.borderedProminent)
+            .frame(maxWidth: 480)
             .padding(.horizontal, 24)
             .padding(.vertical, 12)
+            .frame(maxWidth: .infinity)
             // Any larger and the button would hide the ground it stands on.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .background(.ultraThinMaterial)

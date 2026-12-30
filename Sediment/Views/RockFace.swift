@@ -41,10 +41,13 @@ struct RockFace: View {
     private func drawFragments(in context: GraphicsContext, size: CGSize) {
         var random = SeededRandom(seed: seed ^ 0xF055)
         let marks = glyphs.filter(\.survives).compactMap(\.mark).shuffled(using: &random)
-        for mark in marks.prefix(5) {
+        let shown = 5
+        for (i, mark) in marks.prefix(shown).enumerated() {
+            // Each letter gets its own stretch of rock so they don't pile up.
+            let slot = (Double(i) + Double.random(in: 0.15...0.85, using: &random)) / Double(shown)
             var letter = context
             letter.translateBy(
-                x: size.width * Double.random(in: 0.45...0.85, using: &random),
+                x: size.width * (0.45 + 0.42 * slot),
                 y: size.height * Double.random(in: 0.35...0.75, using: &random)
             )
             letter.rotate(by: .degrees(Double.random(in: -100...100, using: &random)))
