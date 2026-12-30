@@ -12,20 +12,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  rules:
+    name: Test the rules
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Show Xcode version
-        run: xcodebuild -version
-      - name: Test the rules
-        run: swift test
-      - name: Build the app
+      - run: swift test
+
+  app:
+    name: Use the app (${{ matrix.device }})
+    runs-on: macos-15
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone 16, iPad (A16)]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the UI tests
         run: >
-          xcodebuild build
+          xcodebuild test
           -project Sediment.xcodeproj
           -scheme Sediment
-          -destination 'generic/platform=iOS Simulator'
+          -destination "platform=iOS Simulator,name=${{ matrix.device }}"
           -derivedDataPath "$RUNNER_TEMP/DerivedData"
+          -resultBundlePath "$RUNNER_TEMP/Results.xcresult"
           CODE_SIGNING_ALLOWED=NO
+      - name: Collect screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Results.xcresult" --output-path screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Screenshots, ${{ matrix.device }}
+          path: screenshots
+          retention-days: 14

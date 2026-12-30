@@ -1,0 +1,118 @@
+import XCTest
+
+/// Uses the app the way a person would, keeping a screenshot of every step.
+@MainActor
+final class JourneyTests: XCTestCase {
+    private let app = XCUIApplication()
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        app.launchEnvironment["TEST_GROUND"] = UUID().uuidString
+    }
+
+    func testBuryWaitDigRestore() {
+        app.launch()
+        XCTAssertTrue(layer("Quartz").waitForExistence(timeout: 20))
+        capture("01 First launch")
+
+        bury("Grandad taught me to whistle with a blade of grass", as: "Copper", capturing: "02 Writing")
+        bury("We missed the last train and walked home in the snow", as: "Basalt")
+        bury("The kitchen smelled of oranges all morning", as: "Ochre")
+        capture("03 Four layers")
+
+        app.buttons["Let 30 days pass"].tap()
+        capture("04 A month later")
+
+        layer("Ochre").tap()
+        let clear = app.buttons["Clear all the rock"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        capture("05 Covered in rock")
+
+        for y in [0.3, 0.36] {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: y))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: y + 0.03)))
+        }
+        capture("06 Brushing")
+
+        clear.tap()
+        let restore = app.buttons["Restore from memory"]
+        XCTAssertTrue(restore.waitForExistence(timeout: 5))
+        settle()
+        capture("07 Uncovered")
+
+        restore.tap()
+        XCTAssertTrue(app.buttons["Set in plaster"].waitForExistence(timeout: 5))
+        type("The kitchen smelled like oranges all morning")
+        capture("08 Restoring")
+
+        app.buttons["Set in plaster"].tap()
+        settle()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Restored 1 time'")).firstMatch.exists)
+        capture("09 Restored")
+
+        app.buttons["Done"].tap()
+        XCTAssertTrue(layer("Ochre").waitForExistence(timeout: 5))
+    }
+
+    func testLargestText() {
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Bury a memory"].waitForExistence(timeout: 20))
+        capture("10 Largest text, ground")
+
+        app.buttons["Bury a memory"].tap()
+        settle()
+        capture("11 Largest text, writing")
+        app.buttons["Cancel"].tap()
+        settle()
+
+        if !layer("Quartz").isHittable { app.swipeUp() }
+        layer("Quartz").tap()
+        XCTAssertTrue(app.buttons["Clear all the rock"].waitForExistence(timeout: 5))
+        capture("12 Largest text, rock")
+        app.buttons["Clear all the rock"].tap()
+        settle()
+        capture("13 Largest text, uncovered")
+    }
+
+    // MARK: Helpers
+
+    private func layer(_ mineral: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", ", \(mineral), ")).firstMatch
+    }
+
+    private func bury(_ text: String, as mineral: String, capturing name: String? = nil) {
+        app.buttons["Bury a memory"].tap()
+        XCTAssertTrue(app.buttons["Bury"].waitForExistence(timeout: 5))
+        type(text)
+        if let name { capture(name) }
+
+        let choice = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "\(mineral): ")).firstMatch
+        for _ in 0..<4 where !(choice.exists && choice.isHittable) { app.swipeUp() }
+        choice.tap()
+        if let name { capture("\(name), choosing") }
+
+        app.buttons["Bury"].tap()
+        XCTAssertTrue(layer(mineral).waitForExistence(timeout: 5))
+        settle()
+    }
+
+    /// The field takes focus by itself, so this also checks that you can start writing straight away.
+    private func type(_ text: String) {
+        settle()
+        app.typeText(text)
+    }
+
+    /// Lets animations finish.
+    private func settle() {
+        Thread.sleep(forTimeInterval: 1.2)
+    }
+
+    private func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

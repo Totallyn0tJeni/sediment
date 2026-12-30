@@ -13,7 +13,14 @@ final class GroundStore {
     private let archive: GroundArchive
 
     init() {
-        archive = GroundArchive(url: URL.applicationSupportDirectory.appending(path: "Ground/ground.json"))
+        var folder = URL.applicationSupportDirectory.appending(path: "Ground")
+        #if DEBUG
+        // UI tests name a throwaway folder so they never touch real memories.
+        if let name = ProcessInfo.processInfo.environment["TEST_GROUND"] {
+            folder = URL.temporaryDirectory.appending(path: name)
+        }
+        #endif
+        archive = GroundArchive(url: folder.appending(path: "ground.json"))
         ground = Ground(now: .now)
         load()
     }
