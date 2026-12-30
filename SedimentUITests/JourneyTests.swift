@@ -28,7 +28,7 @@ final class JourneyTests: XCTestCase {
         XCTAssertTrue(clear.waitForExistence(timeout: 5))
         capture("05 Covered in rock")
 
-        for y in [0.3, 0.36] {
+        for y in [0.42, 0.48] {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: y))
                 .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: y + 0.03)))
         }
@@ -66,13 +66,15 @@ final class JourneyTests: XCTestCase {
         app.buttons["Cancel"].tap()
         settle()
 
-        if !layer("Quartz").isHittable { app.swipeUp() }
+        app.swipeUp()
+        settle()
+        capture("12 Largest text, layer")
         layer("Quartz").tap()
         XCTAssertTrue(app.buttons["Clear all the rock"].waitForExistence(timeout: 5))
-        capture("12 Largest text, rock")
+        capture("13 Largest text, rock")
         app.buttons["Clear all the rock"].tap()
         settle()
-        capture("13 Largest text, uncovered")
+        capture("14 Largest text, uncovered")
     }
 
     // MARK: Helpers
@@ -101,6 +103,9 @@ final class JourneyTests: XCTestCase {
     /// The field takes focus by itself, so this also checks that you can start writing straight away.
     private func type(_ text: String) {
         settle()
+        // A fresh simulator introduces its keyboard the first time it appears.
+        let keyboardTip = app.buttons["Continue"]
+        if keyboardTip.exists { keyboardTip.tap() }
         app.typeText(text)
     }
 

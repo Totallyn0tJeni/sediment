@@ -10,7 +10,6 @@ struct DigView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var field = BrushField(columns: 16, rows: 20)
     @State private var strokes: [[CGPoint]] = []
-    @State private var isStroking = false
     @State private var isCleared = false
     @State private var wasRestored = false
     @State private var isRestoring = false
@@ -101,8 +100,8 @@ struct DigView: View {
 
     private func fossil(_ stratum: Stratum) -> some View {
         FossilText(glyphs: stratum.glyphs)
-            .font(.system(.title, design: .serif))
-            .lineSpacing(8)
+            .font(.system(.largeTitle, design: .serif))
+            .lineSpacing(10)
             .padding(24)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -114,7 +113,8 @@ struct DigView: View {
                 layer.fill(Path(CGRect(origin: .zero, size: size)), with: .color(stratum.mineral.color))
                 layer.drawGrit(seed: stratum.seed, in: size, density: 0.008)
                 layer.blendMode = .destinationOut
-                for stroke in strokes {
+                for (i, stroke) in strokes.enumerated() {
+                    layer.fill(chips(along: stroke, seed: stratum.seed &+ UInt64(i)), with: .color(.black))
                     var path = Path()
                     path.addLines(stroke.count == 1 ? [stroke[0], stroke[0]] : stroke)
                     layer.stroke(
@@ -127,23 +127,44 @@ struct DigView: View {
         }
     }
 
+    /// Small bites out of the rock on either side of a stroke, so its edge looks broken, not cut.
+    private func chips(along stroke: [CGPoint], seed: UInt64) -> Path {
+        var random = SeededRandom(seed: seed)
+        return stroke.reduce(into: Path()) { path, point in
+            for _ in 0..<3 {
+                let angle = Double.random(in: 0...(2 * .pi), using: &random)
+                let distance = Self.brushWidth / 2 * Double.random(in: 0.85...1.1, using: &random)
+                let radius = Double.random(in: 1.5...6, using: &random)
+                path.addEllipse(in: CGRect(
+                    x: point.x + cos(angle) * distance - radius,
+                    y: point.y + sin(angle) * distance - radius,
+                    width: radius * 2,
+                    height: radius * 2
+                ))
+            }
+        }
+    }
+
     private func brush(in size: CGSize) -> some Gesture {
         DragGesture(minimumDistance: 0)
             .onChanged { value in
-                if isStroking {
-                    strokes[strokes.count - 1].append(value.location)
+                let points: [CGPoint]
+                if let stroke = strokes.last, stroke.first == value.startLocation, let last = stroke.last {
+                    points = BrushField.path(from: last, to: value.location, spacing: 8)
+                    strokes[strokes.count - 1] += points
                 } else {
-                    strokes.append([value.location])
-                    isStroking = true
+                    points = [value.startLocation]
+                    strokes.append(points)
                 }
-                field.brush(
-                    x: value.location.x / size.width,
-                    y: value.location.y / size.height,
-                    radiusX: Self.brushWidth / 2 / size.width,
-                    radiusY: Self.brushWidth / 2 / size.height
-                )
+                for point in points {
+                    field.brush(
+                        x: point.x / size.width,
+                        y: point.y / size.height,
+                        radiusX: Self.brushWidth / 2 / size.width,
+                        radiusY: Self.brushWidth / 2 / size.height
+                    )
+                }
             }
-            .onEnded { _ in isStroking = false }
     }
 
     @ViewBuilder
