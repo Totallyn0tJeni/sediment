@@ -28,9 +28,10 @@ final class JourneyTests: XCTestCase {
         XCTAssertTrue(clear.waitForExistence(timeout: 20))
         capture("05 Covered in rock")
 
+        // Starts and ends inside the slab, which doesn't fill the width of an iPad.
         for y in [0.42, 0.48] {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: y))
-                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: y + 0.03)))
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: y))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: y + 0.03)))
         }
         capture("06 Brushing")
 
