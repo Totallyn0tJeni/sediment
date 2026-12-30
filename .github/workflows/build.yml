@@ -13,29 +13,47 @@ concurrency:
 
 jobs:
   rules:
-    name: Test the rules
+    name: Test the rules and build with Xcode 16
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - run: swift test
+      - run: >
+          xcodebuild build
+          -project Sediment.xcodeproj
+          -scheme Sediment
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO
 
   app:
     name: Use the app (${{ matrix.device }})
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        device: [iPhone 16, iPad (A16)]
+        device: [iPhone, iPad]
     steps:
       - uses: actions/checkout@v4
+      - name: Choose a simulator
+        # Installed devices change with the runner image, so take the first one on the newest iOS.
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available
+          xcrun simctl list devices available --json | jq -r --arg kind "${{ matrix.device }}" '
+            [.devices | to_entries[] | select(.key | contains("iOS"))
+              | (.key | capture("iOS-(?<v>[0-9-]+)$").v | split("-") | map(tonumber)) as $version
+              | .value[] | select(.name | startswith($kind)) | {version: $version, udid, name}]
+            | (map(.version) | max) as $newest
+            | map(select(.version == $newest))[0]
+            | "SIMULATOR=\(.udid)"' | tee -a "$GITHUB_ENV"
       - name: Build and run the UI tests
         run: >
           xcodebuild test
           -project Sediment.xcodeproj
           -scheme Sediment
-          -destination "platform=iOS Simulator,name=${{ matrix.device }}"
+          -destination "id=$SIMULATOR"
           -derivedDataPath "$RUNNER_TEMP/DerivedData"
           -resultBundlePath "$RUNNER_TEMP/Results.xcresult"
           CODE_SIGNING_ALLOWED=NO
