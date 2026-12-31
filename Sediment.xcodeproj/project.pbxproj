@@ -9,9 +9,36 @@
 /* Begin PBXFileReference section */
 		5ED100000000000000000001 /* Sediment.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sediment.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5ED100000000000000000101 /* SedimentUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SedimentUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5ED100000000000000000202 /* SedimentWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SedimentWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5ED100000000000000000206 /* Config */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Config; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXBuildFile section */
+		5ED100000000000000000201 /* SedimentWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5ED100000000000000000202 /* SedimentWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5ED100000000000000000203 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5ED100000000000000000201 /* SedimentWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXContainerItemProxy section */
+		5ED100000000000000000204 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5ED100000000000000000009 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5ED100000000000000000208;
+			remoteInfo = SedimentWidget;
+		};
 		5ED100000000000000000102 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 5ED100000000000000000009 /* Project object */;
@@ -22,6 +49,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXTargetDependency section */
+		5ED100000000000000000205 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5ED100000000000000000208 /* SedimentWidget */;
+			targetProxy = 5ED100000000000000000204 /* PBXContainerItemProxy */;
+		};
 		5ED100000000000000000103 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 5ED100000000000000000006 /* Sediment */;
@@ -38,6 +70,16 @@
 		5ED100000000000000000104 /* SedimentUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = SedimentUITests;
+			sourceTree = "<group>";
+		};
+		5ED100000000000000000209 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		5ED10000000000000000020A /* SedimentWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SedimentWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -57,6 +99,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5ED10000000000000000020B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -64,7 +113,10 @@
 			isa = PBXGroup;
 			children = (
 				5ED100000000000000000002 /* Sediment */,
+				5ED100000000000000000209 /* Shared */,
+				5ED10000000000000000020A /* SedimentWidget */,
 				5ED100000000000000000104 /* SedimentUITests */,
+				5ED100000000000000000206 /* Config */,
 				5ED100000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -74,6 +126,7 @@
 			children = (
 				5ED100000000000000000001 /* Sediment.app */,
 				5ED100000000000000000101 /* SedimentUITests.xctest */,
+				5ED100000000000000000202 /* SedimentWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -88,13 +141,16 @@
 				5ED100000000000000000007 /* Sources */,
 				5ED100000000000000000003 /* Frameworks */,
 				5ED100000000000000000008 /* Resources */,
+				5ED100000000000000000203 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				5ED100000000000000000205 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				5ED100000000000000000002 /* Sediment */,
+				5ED100000000000000000209 /* Shared */,
 			);
 			name = Sediment;
 			productName = Sediment;
@@ -121,6 +177,27 @@
 			productName = SedimentUITests;
 			productReference = 5ED100000000000000000101 /* SedimentUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		5ED100000000000000000208 /* SedimentWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5ED10000000000000000020E /* Build configuration list for PBXNativeTarget "SedimentWidget" */;
+			buildPhases = (
+				5ED10000000000000000020D /* Sources */,
+				5ED10000000000000000020B /* Frameworks */,
+				5ED10000000000000000020C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5ED100000000000000000209 /* Shared */,
+				5ED10000000000000000020A /* SedimentWidget */,
+			);
+			name = SedimentWidget;
+			productName = SedimentWidget;
+			productReference = 5ED100000000000000000202 /* SedimentWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -153,6 +230,7 @@
 			targets = (
 				5ED100000000000000000006 /* Sediment */,
 				5ED100000000000000000108 /* SedimentUITests */,
+				5ED100000000000000000208 /* SedimentWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -166,6 +244,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		5ED100000000000000000106 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5ED10000000000000000020C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -189,6 +274,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5ED10000000000000000020D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
@@ -196,6 +288,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_GROUP = "group.$(APP_ID)";
+				APP_ID = com.example.Sediment;
 				CLANG_ENABLE_MODULES = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_TESTABILITY = YES;
@@ -213,6 +307,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_GROUP = "group.$(APP_ID)";
+				APP_ID = com.example.Sediment;
 				CLANG_ENABLE_MODULES = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -229,15 +325,17 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_ENTITLEMENTS = Config/Sediment.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Sediment-Info.plist";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.Sediment;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -250,15 +348,17 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_ENTITLEMENTS = Config/Sediment.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Sediment-Info.plist";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.Sediment;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -270,7 +370,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.SedimentUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).UITests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -283,11 +383,51 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.SedimentUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).UITests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = Sediment;
+			};
+			name = Release;
+		};
+		5ED10000000000000000020F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Sediment.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/SedimentWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Sediment;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).Widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5ED100000000000000000210 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Sediment.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/SedimentWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Sediment;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).Widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -317,6 +457,15 @@
 			buildConfigurations = (
 				5ED10000000000000000010A /* Debug */,
 				5ED10000000000000000010B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5ED10000000000000000020E /* Build configuration list for PBXNativeTarget "SedimentWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5ED10000000000000000020F /* Debug */,
+				5ED100000000000000000210 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

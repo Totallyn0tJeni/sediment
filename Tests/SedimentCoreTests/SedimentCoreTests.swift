@@ -166,6 +166,85 @@ final class SedimentCoreTests: XCTestCase {
         XCTAssertEqual(s, before)
     }
 
+    // MARK: Surfacing
+
+    private func groundWithLayers(_ count: Int) -> Ground {
+        var ground = Ground(now: start)
+        for i in 0..<count { ground.bury(layer(text, seed: UInt64(i)), now: start) }
+        return ground
+    }
+
+    func testOnlyMemoriesAWeekOldSurface() {
+        var ground = groundWithLayers(1)
+        ground.settle(to: day(6.9))
+        XCTAssertEqual(ground.fragments(now: day(6.9)), [])
+        ground.settle(to: day(7))
+        XCTAssertEqual(ground.fragments(now: day(7)).count, 1)
+        XCTAssertEqual(Ground.withFoundLayer(now: start).fragments(now: start).count, 1)
+    }
+
+    func testFragmentIsAShortExcerpt() throws {
+        for seed in 0..<30 {
+            let s = layer(text, seed: UInt64(seed))
+            let fragment = try XCTUnwrap(Fragment(of: s, overburden: 0, now: day(7)))
+            let excerpt = fragment.glyphs.compactMap(\.mark).joined()
+            XCTAssertEqual(excerpt.split(separator: " ").count, 4)
+            XCTAssertTrue(text.contains(excerpt))
+        }
+        XCTAssertEqual(Fragment(of: layer("Rain"), overburden: 0, now: day(7))?.glyphs.count, 4)
+    }
+
+    func testNothingSurfacesOnceEverythingHasCrumbled() {
+        var s = layer(text)
+        s.weather(by: 1_000_000)
+        XCTAssertNil(Fragment(of: s, overburden: 0, now: day(7)))
+    }
+
+    func testFragmentWearsAwayExactlyAsTheMemoryDoes() throws {
+        var ground = groundWithLayers(3)
+        ground.settle(to: day(10))
+        let fragment = try XCTUnwrap(ground.fragments(now: day(10)).last)
+        ground.settle(to: day(60))
+        let later = try XCTUnwrap(ground[fragment.id]).glyphs
+        let predicted = fragment.glyphs(at: day(60))
+        XCTAssertNotEqual(predicted, fragment.glyphs)
+        XCTAssertTrue(later.indices.contains { later[$0...].starts(with: predicted) })
+        XCTAssertEqual(fragment.glyphs(at: day(1)), fragment.glyphs)
+    }
+
+    func testEveryFragmentSurfacesBeforeAnyRepeats() throws {
+        var ground = groundWithLayers(5)
+        ground.settle(to: day(8))
+        let fragments = ground.fragments(now: day(8))
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "America/Toronto"))
+        let shown = (8..<13).compactMap { fragments.surfacing(on: day(Double($0)), calendar: calendar)?.id }
+        XCTAssertEqual(Set(shown).count, 5)
+        let morning = calendar.startOfDay(for: day(9))
+        XCTAssertEqual(
+            fragments.surfacing(on: morning, calendar: calendar),
+            fragments.surfacing(on: morning.addingTimeInterval(80_000), calendar: calendar)
+        )
+        XCTAssertNil([Fragment]().surfacing(on: start))
+    }
+
+    func testFragmentLinksBackToItsMemory() throws {
+        let fragment = try XCTUnwrap(Fragment(of: layer(text), overburden: 0, now: day(7)))
+        XCTAssertEqual(Fragment.stratumID(from: fragment.url), fragment.id)
+        XCTAssertNil(Fragment.stratumID(from: URL(string: "https://example.com/layer/\(fragment.id)")!))
+        XCTAssertNil(Fragment.stratumID(from: URL(string: "sediment://layer/nonsense")!))
+    }
+
+    func testFragmentArchiveRoundTrip() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let archive = FragmentArchive(url: url)
+        XCTAssertEqual(archive.load(), [])
+        let fragments = Ground.withFoundLayer(now: start).fragments(now: start)
+        archive.save(fragments)
+        XCTAssertEqual(archive.load(), fragments)
+    }
+
     // MARK: Everything else
 
     func testFoundLayerIsWornButLegible() throws {

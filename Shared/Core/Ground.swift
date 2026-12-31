@@ -4,7 +4,7 @@ import Foundation
 struct Ground: Codable, Equatable {
     /// Wear a memory takes when it is dug up and put back without being restored.
     static let exposureCost = 3.0
-    private static let secondsPerDay = 86_400.0
+    static let secondsPerDay = 86_400.0
 
     private(set) var strata: [Stratum]
     private(set) var lastSettled: Date
