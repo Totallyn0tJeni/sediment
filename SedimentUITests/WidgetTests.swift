@@ -59,11 +59,11 @@ final class WidgetTests: XCTestCase {
     private func addWidget(swipes: Int, named name: String) {
         XCUIDevice.shared.press(.home)
         settle()
-        let icon = home.icons["Sediment"].firstMatch
-        for _ in 0..<3 where !(icon.exists && icon.isHittable) {
+        for _ in 0..<3 where homeScreenIcon == nil {
             home.swipeLeft()
             settle()
         }
+        guard let icon = homeScreenIcon else { return XCTFail("Sediment isn't on the Home Screen") }
         icon.press(forDuration: 1.5)
         tap(home.buttons["Edit Home Screen"])
         tap(home.buttons["Edit"])
@@ -86,6 +86,14 @@ final class WidgetTests: XCTestCase {
         XCUIDevice.shared.press(.home)
         settle()
         capture("\(name), Home Screen")
+    }
+
+    /// The highest one on screen. An iPad also keeps recent apps in the Dock, where the menu
+    /// doesn't offer to edit the Home Screen.
+    private var homeScreenIcon: XCUIElement? {
+        home.icons.matching(identifier: "Sediment").allElementsBoundByIndex
+            .filter { $0.isHittable && $0.frame.minY < home.frame.height * 0.8 }
+            .min { $0.frame.minY < $1.frame.minY }
     }
 
     private func onHomeScreen(_ label: String) -> XCUIElement {
