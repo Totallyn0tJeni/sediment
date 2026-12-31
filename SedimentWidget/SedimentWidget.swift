@@ -51,7 +51,7 @@ struct FragmentView: View {
             if let fragment = entry.fragment {
                 VStack(alignment: .leading, spacing: 8) {
                     FossilText(glyphs: fragment.glyphs(at: entry.date))
-                        .font(.system(.title2, design: .serif))
+                        .font(.system(.title, design: .serif))
                         .minimumScaleFactor(0.6)
                         .privacySensitive()
                     Spacer(minLength: 0)
@@ -77,6 +77,8 @@ struct FragmentView: View {
         .containerBackground(for: .widget) {
             if let fragment = entry.fragment {
                 RockFace(color: fragment.mineral.color, seed: fragment.seed)
+                    // Pushes the uneven top edge out of sight, so the rock fills the widget.
+                    .padding(.top, -3 * RockFace.relief)
                     // Deepens the rock so every letter stands out from it.
                     .overlay(.black.opacity(0.3))
             } else {
