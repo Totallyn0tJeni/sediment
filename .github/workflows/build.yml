@@ -57,7 +57,7 @@ jobs:
           -scheme Sediment
           -destination "id=$SIMULATOR"
           -derivedDataPath "$RUNNER_TEMP/DerivedData"
-          CODE_SIGNING_ALLOWED=NO
+          CODE_SIGN_IDENTITY=-
       - name: Wait for the simulator to finish starting
         # Taps sent while it is still starting can take longer to answer than the tests allow.
         run: xcrun simctl bootstatus "$SIMULATOR"

@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import WidgetKit
 
 /// Holds the ground on screen and saves every change before showing it.
 @MainActor
@@ -98,6 +99,8 @@ final class GroundStore {
         do {
             try archive.save(next)
             ground = next
+            FragmentArchive()?.save(next.fragments(now: .now))
+            WidgetCenter.shared.reloadAllTimelines()
             return true
         } catch {
             saveError = error.localizedDescription

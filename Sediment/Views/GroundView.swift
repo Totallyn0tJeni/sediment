@@ -17,6 +17,11 @@ struct GroundView: View {
         .background(Palette.bedrock.ignoresSafeArea())
         .sheet(isPresented: $isBurying) { BuryView() }
         .fullScreenCover(item: $digging) { DigView(id: $0.id) }
+        .onOpenURL { url in
+            // Tapped in the widget. Never interrupts something already under way.
+            guard !isBurying, digging == nil, let id = Fragment.stratumID(from: url) else { return }
+            digging = store.ground[id]
+        }
         .alert("Couldn’t save", isPresented: Binding(
             get: { store.saveError != nil && !isBurying && digging == nil },
             set: { if !$0 { store.saveError = nil } }
