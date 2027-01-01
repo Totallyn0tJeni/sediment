@@ -64,8 +64,15 @@ final class WidgetTests: XCTestCase {
             settle()
         }
         guard let icon = homeScreenIcon else { return XCTFail("Sediment isn't on the Home Screen") }
-        icon.press(forDuration: 1.5)
-        tap(home.buttons["Edit Home Screen"])
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // An icon's menu doesn't offer to edit the Home Screen here, so hold the empty wallpaper.
+            home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 2)
+        } else {
+            icon.press(forDuration: 1.5)
+            tap(home.buttons["Edit Home Screen"])
+        }
+        settle()
+        capture("\(name), editing")
         tap(home.buttons["Edit"])
         tap(home.buttons["Add Widget"])
 
@@ -88,8 +95,7 @@ final class WidgetTests: XCTestCase {
         capture("\(name), Home Screen")
     }
 
-    /// The highest one on screen. An iPad also keeps recent apps in the Dock, where the menu
-    /// doesn't offer to edit the Home Screen.
+    /// The highest one on screen. An iPad also keeps recent apps in the Dock.
     private var homeScreenIcon: XCUIElement? {
         home.icons.matching(identifier: "Sediment").allElementsBoundByIndex
             .filter { $0.isHittable && $0.frame.minY < home.frame.height * 0.8 }
