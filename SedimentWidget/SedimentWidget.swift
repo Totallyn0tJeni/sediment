@@ -46,12 +46,14 @@ struct FragmentProvider: TimelineProvider {
 struct FragmentView: View {
     let entry: FragmentEntry
 
+    @Environment(\.widgetFamily) private var family
+
     var body: some View {
         Group {
             if let fragment = entry.fragment {
                 VStack(alignment: .leading, spacing: 8) {
                     FossilText(glyphs: fragment.glyphs(at: entry.date))
-                        .font(.system(.title, design: .serif))
+                        .font(.system(family == .systemMedium ? .largeTitle : .title, design: .serif))
                         .minimumScaleFactor(0.6)
                         .privacySensitive()
                     Spacer(minLength: 0)
